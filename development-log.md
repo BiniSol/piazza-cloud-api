@@ -23,7 +23,8 @@
 ### 3. Related project and commits
 
 - **GitHub repository:** https://github.com/BiniSol/piazza-cloud-api
-- **Milestone 1 commit:** To be added after the first commit is pushed.
+- **Milestone 1 commit:** [Initial project setup and documentation](https://github.com/BiniSol/piazza-cloud-api/commit/e06f84266a97b3e00268f78a29a39b2847141682)
+- **Full commit SHA:** `e06f84266a97b3e00268f78a29a39b2847141682`
 - **Commit history:** https://github.com/BiniSol/piazza-cloud-api/commits/
 
 ### 4. Technical references and documentation
