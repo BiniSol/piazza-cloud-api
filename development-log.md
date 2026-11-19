@@ -1,0 +1,56 @@
+# Development Log
+
+## Milestone 1 – Initial Project Setup (12 to 19 November 2026)
+
+### 1. Work completed
+
+- Created the Piazza API project directory.
+- Created and activated a Python virtual environment.
+- Installed the initial project dependencies.
+- Created the initial FastAPI application.
+- Added a health-check endpoint.
+- Created the project README documentation.
+- Added a `.gitignore` file to exclude virtual environments, local databases and sensitive configuration.
+- Created `.env.example` for application configuration.
+- Initialised the local Git repository.
+
+### 2. Key decisions
+
+- Configuration, including the database location, JWT secret and token expiry, will be read from environment variables. This allows the same application code to run locally, on a GCP virtual machine and on GKE without requiring environment-specific code changes.
+- Sensitive configuration will be kept outside the application source code to prevent credentials from being committed to GitHub.
+- SQLite will be used as the initial database, with persistent storage planned for Docker and GKE deployments.
+
+### 3. Related project and commits
+
+- **GitHub repository:** https://github.com/BiniSol/piazza-cloud-api
+- **Milestone 1 commit:** To be added after the first commit is pushed.
+- **Commit history:** https://github.com/BiniSol/piazza-cloud-api/commits/
+
+### 4. Technical references and documentation
+
+- Cloud Computing teaching repository (`warestack/cc`) – module approach, recommended technologies and practical implementation guidance.
+- [FastAPI – Official Tutorial](https://fastapi.tiangolo.com/tutorial/) – application setup and API development.
+- [FastAPI – SQL Databases](https://fastapi.tiangolo.com/tutorial/sql-databases/) – database integration concepts.
+- [FastAPI – Settings and Environment Variables](https://fastapi.tiangolo.com/advanced/settings/) – application configuration and environment variables.
+- [Python – Virtual Environments](https://docs.python.org/3/library/venv.html) – creating and managing the project environment.
+- [GitHub Docs – About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) – repository documentation.
+- [GitHub Docs – Ignoring Files](https://docs.github.com/en/get-started/git-basics/ignoring-files) – excluding files from Git.
+
+### 5. Current project status
+
+- Initial FastAPI application created.
+- Health-check endpoint available.
+- Python virtual environment configured.
+- Initial dependencies installed.
+- Project documentation and configuration files created.
+- Core API functionality, database integration and automated tests remain to be implemented.
+
+### 6. Next steps
+
+- Implement database configuration using SQLAlchemy.
+- Develop user registration and authentication.
+- Implement JWT-based authentication.
+- Develop Piazza post creation and browsing functionality.
+- Implement reactions and comments.
+- Add automated tests using Pytest.
+- Prepare Docker and Google Cloud deployment configurations.
