@@ -55,3 +55,32 @@
 - Implement reactions and comments.
 - Add automated tests using Pytest.
 - Prepare Docker and Google Cloud deployment configurations.
+
+## Milestone 2 – Database Configuration (7 December 2026)
+
+### 1. Work completed
+
+- Added python-dotenv to the project dependencies.
+- Created a private .env file for configuration.
+- Set up the SQLite database location.
+- Created a folder to store the database.
+- Configured the database engine and sessions using SQLAlchemy.
+- Created the base class for database models.
+- Tested the database connection successfully.
+- Confirmed that the piazza.db file was created.
+- Checked that private settings and database files are excluded from Git.
+
+### 2. Key decisions
+
+- Used SQLite for local database storage.
+- Used SQLAlchemy to manage database connections and sessions.
+- Used environment variables to manage application settings.
+- Kept private settings and database files outside the Git repository.
+- Separated database configuration from database models to keep the code organised.
+- Chose a configurable database location to support future Docker and Kubernetes deployment.
+
+### 3. Technical references and documentation
+
+- SQLAlchemy documentation – database engine, sessions and declarative base.
+- Python-dotenv documentation – loading environment variables.
+- Python documentation – managing environment variables using the os module.
