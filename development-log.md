@@ -119,3 +119,23 @@
 - Stored JWT configuration in environment variables.
 - Used separate request and response schemas to prevent password exposure.
 - Implemented reusable authentication and database session dependencies.
+## Milestone 5 - Post Creation and Browsing (10 December 2026)
+
+### 1. Work completed
+
+- Configured the four compulsory topics: Politics, Health, Sport and Tech.
+- Created post request and response schemas in `schemas.py`.
+- Implemented post creation, browsing and individual post retrieval endpoints.
+- Implemented filtering by topic and post status.
+- Implemented title, body, topic and expiry timestamp validation.
+- Applied JWT authentication to post endpoints.
+- Manually tested post creation, browsing, filtering, retrieval and selected validation scenarios using Swagger UI.
+
+### 2. Key decisions
+
+- Used UTC timestamps for consistent expiry calculations.
+- Generated post IDs and creation timestamps on the server.
+- Calculated post status dynamically based on expiry time.
+- Supported multiple topics per post.
+- Implemented reusable functions for post status and response construction.
+- Deferred comprehensive automated testing to the pytest stage.
