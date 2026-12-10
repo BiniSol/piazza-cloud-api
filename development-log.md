@@ -139,3 +139,25 @@
 - Supported multiple topics per post.
 - Implemented reusable functions for post status and response construction.
 - Deferred comprehensive automated testing to the pytest stage.
+
+## Milestone 6 - Post Reactions and Comments (10 December 2026)
+
+### 1. Work completed
+
+- Created request and response schemas for post reactions.
+- Implemented the reaction endpoint.
+- Implemented reaction creation, repetition and switching logic.
+- Implemented restrictions on self-reactions and expired posts.
+- Created the comment request schema with input validation.
+- Implemented the comment creation endpoint.
+- Applied JWT authentication to both endpoints.
+- Verified database models, schemas and endpoint imports.
+
+### 2. Key decisions
+
+- Enforced one reaction per user per post.
+- Updated existing reactions instead of creating duplicates.
+- Allowed multiple comments by the same user.
+- Allowed authors to comment on their own posts.
+- Prevented interactions with expired posts.
+- Deferred functional testing to the automated pytest stage.

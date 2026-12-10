@@ -78,4 +78,30 @@ class PostResponse(BaseModel):
     status: PostStatus
     likes: int
     dislikes: int
-    comments: list[CommentResponse]    
+    comments: list[CommentResponse] 
+
+
+class ReactionValue(str, Enum):
+    LIKE = "like"
+    DISLIKE = "dislike"
+
+
+class ReactionRequest(BaseModel):
+    value: ReactionValue
+
+
+class ReactionResponse(BaseModel):
+    likes: int
+    dislikes: int     
+
+
+class CommentCreate(BaseModel):
+    body: str
+
+    @field_validator("body")
+    @classmethod
+    def validate_body(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Comment must not be empty")
+        return value

@@ -14,6 +14,10 @@ from datetime import datetime, timezone
 from models import Post, Topic
 from schemas import PostCreate, PostResponse, CommentResponse
 from schemas import TopicName, PostStatus
+from models import Reaction
+from schemas import ReactionRequest, ReactionResponse
+from models import Comment
+from schemas import CommentCreate
 
 app = FastAPI(
     title="Piazza API",
@@ -238,3 +242,122 @@ def get_post(
     return build_post_response(post, get_current_time())
 
 
+@app.put("/posts/{post_id}/reaction", response_model=ReactionResponse)
+def react_to_post(
+    post_id: int,
+    data: ReactionRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # Retrieve the post
+    post = db.get(Post, post_id)
+
+    if post is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Post not found",
+        )
+
+    # Reject reactions to expired posts
+    if get_post_status(post, get_current_time()) == "Expired":
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot react to an expired post",
+        )
+
+    # Prevent authors from reacting to their own posts
+    if post.author_id == current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Cannot react to your own post",
+        )
+
+    # Find the user's existing reaction
+    reaction = db.scalar(
+        select(Reaction).where(
+            Reaction.post_id == post_id,
+            Reaction.user_id == current_user.id,
+        )
+    )
+
+    # Create or update the reaction
+    if reaction is None:
+        reaction = Reaction(
+            post_id=post_id,
+            user_id=current_user.id,
+            value=data.value.value,
+        )
+        db.add(reaction)
+
+    elif reaction.value != data.value.value:
+        reaction.value = data.value.value
+
+    db.commit()
+
+    # Retrieve all reactions for the post
+    reactions = db.scalars(
+        select(Reaction).where(
+            Reaction.post_id == post_id
+        )
+    ).all()
+
+    # Calculate reaction totals
+    likes = sum(r.value == "like" for r in reactions)
+    dislikes = sum(r.value == "dislike" for r in reactions)
+
+    return ReactionResponse(
+        post_id=post_id,
+        likes=likes,
+        dislikes=dislikes,
+    )
+
+
+@app.post(
+    "/posts/{post_id}/comments",
+    response_model=CommentResponse,
+    status_code=201,
+)
+def create_comment(
+    post_id: int,
+    data: CommentCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # Retrieve the post
+    post = db.get(Post, post_id)
+
+    if post is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Post not found",
+        )
+
+    # Check whether the post has expired
+    now = get_current_time()
+
+    if get_post_status(post, now) == "Expired":
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot comment on an expired post",
+        )
+
+    # Create the comment
+    comment = Comment(
+        post_id=post_id,
+        author_id=current_user.id,
+        body=data.body,
+        created_at=now,
+    )
+
+    # Save the comment
+    db.add(comment)
+    db.commit()
+    db.refresh(comment)
+
+    # Return the created comment
+    return CommentResponse(
+        id=comment.id,
+        author_id=comment.author_id,
+        body=comment.body,
+        created_at=now,
+    )
