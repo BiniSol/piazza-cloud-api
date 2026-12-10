@@ -161,3 +161,23 @@
 - Allowed authors to comment on their own posts.
 - Prevented interactions with expired posts.
 - Deferred functional testing to the automated pytest stage.
+
+## Milestone 7 - Most-Active Post Ranking (10 December 2026)
+
+### 1. Work completed
+
+- Implemented the most-active post endpoint.
+- Reused existing topic filtering and post status functions.
+- Implemented ranking based on total likes and dislikes.
+- Implemented timestamp and post ID tie-breaking rules.
+- Excluded expired posts from ranking.
+- Returned an empty list when no live posts are available.
+- Applied JWT authentication.
+- Successfully verified the endpoint import.
+
+### 2. Key decisions
+
+- Reused existing browsing logic to avoid code duplication.
+- Excluded comments from the activity score.
+- Prioritised newer posts when activity scores are equal.
+- Used the lowest post ID when timestamps are equal.

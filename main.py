@@ -361,3 +361,31 @@ def create_comment(
         body=comment.body,
         created_at=now,
     )
+
+
+@app.get("/topics/{topic}/most-active", response_model=list[PostResponse])
+def get_most_active_post(
+    topic: TopicName,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    live_posts = browse_posts(
+        topic=topic,
+        status=PostStatus.LIVE,
+        db=db,
+        current_user=current_user,
+    )
+
+    if not live_posts:
+        return []
+
+    most_active = max(
+        live_posts,
+        key=lambda post: (
+            post.likes + post.dislikes,
+            post.created_at,
+            -post.id,
+        ),
+    )
+
+    return [most_active]
