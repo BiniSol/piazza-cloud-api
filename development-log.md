@@ -98,3 +98,24 @@
 - Used foreign keys to connect database tables.
 - Restricted reaction values to `like` and `dislike`.
 - Designed the User model to store hashed passwords.
+
+## Milestone 4 - User Registration and Authentication (10 December 2026)
+
+### 1. Work completed
+
+- Installed authentication dependencies and updated `requirements.txt`.
+- Created `security.py` for password hashing and JWT management.
+- Created `schemas.py` for request and response validation.
+- Configured database session management.
+- Implemented user registration and login endpoints.
+- Implemented JWT bearer-token authentication.
+- Manually tested registration, login and token authentication using Swagger UI.
+- Verified rejection of duplicate registrations, incorrect passwords, and missing, invalid and expired tokens.
+
+### 2. Key decisions
+
+- Used Argon2 for secure password hashing.
+- Used HS256 for JWT signing and verification.
+- Stored JWT configuration in environment variables.
+- Used separate request and response schemas to prevent password exposure.
+- Implemented reusable authentication and database session dependencies.
