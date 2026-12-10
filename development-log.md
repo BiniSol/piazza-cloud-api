@@ -79,8 +79,22 @@
 - Separated database configuration from database models to keep the code organised.
 - Chose a configurable database location to support future Docker and Kubernetes deployment.
 
-### 3. Technical references and documentation
 
-- SQLAlchemy documentation – database engine, sessions and declarative base.
-- Python-dotenv documentation – loading environment variables.
-- Python documentation – managing environment variables using the os module.
+
+## Milestone 3 - Database Models (9 December 2026)
+
+### 1. Work completed
+
+- Implemented User, Post, Topic, Reaction and Comment models in `models.py`.
+- Created the `post_topics` association table.
+- Configured relationships between database models.
+- Created all six SQLite database tables.
+- Verified table names and column definitions.
+
+### 2. Key decisions
+
+- Used a many-to-many relationship between posts and topics.
+- Applied unique constraints to prevent duplicate emails and reactions.
+- Used foreign keys to connect database tables.
+- Restricted reaction values to `like` and `dislike`.
+- Designed the User model to store hashed passwords.
