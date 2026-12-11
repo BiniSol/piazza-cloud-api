@@ -1,14 +1,14 @@
 # Piazza API
 
-Project documentation for the Piazza discussion platform API.
-
 ## 1. Project overview
 
 Piazza is a discussion platform backend developed using Python and FastAPI. It provides a REST API for registered users to create and browse discussion posts, organise discussions by topic, add comments and react to posts.
 
 The application supports four topics: Politics, Health, Sport and Tech. Posts can be filtered by topic and status, and users can identify the most-active live discussions.
 
-JWT bearer authentication will protect user operations, while SQLite and SQLAlchemy will provide persistent storage for user accounts, posts, reactions and comments.
+JWT bearer authentication protects user operations, while SQLite and SQLAlchemy provide persistent storage for user accounts, posts, topics, reactions and comments.
+
+The application has been verified through 39 automated tests covering business rules, API integration, authentication, validation and database persistence.
 
 The application is designed to run locally, use Docker for containerisation and deploy to Google Cloud through a virtual machine and Google Kubernetes Engine (GKE).
 
@@ -91,13 +91,31 @@ JWT_SECRET_KEY=replace-with-a-secure-secret
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
-Commit `.env.example` to GitHub, but keep `.env` and real secrets private.
+Generate a secure JWT secret:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Replace the `JWT_SECRET_KEY` placeholder in `.env` with the generated secret.
+
+The `DATABASE_URL` variable defines the SQLite database location.
+
+The `ACCESS_TOKEN_EXPIRE_MINUTES` variable sets the JWT access token validity period to 30 minutes.
+
+Keep `.env.example` in version control, but do not commit `.env`, real secrets or database files.
 
 ## 6. Database
 
-The application will use SQLite with SQLAlchemy to store users, posts, reactions and comments.
+The application uses SQLite with SQLAlchemy to store users, posts, topics, reactions and comments.
 
-The database will be stored at `./data/piazza.db` locally and at `/app/data/piazza.db` in Docker and GKE, using persistent storage.
+The database is stored at `./data/piazza.db` locally.
+
+For Docker and GKE deployments, the database will be stored at `/app/data/piazza.db` using persistent storage.
+
+The database connection is configured through the DATABASE_URL environment variable.
+
+Database persistence has been verified by closing and reopening the same temporary SQLite database during automated testing.
 
 ## 7. Running and testing
 
@@ -113,17 +131,61 @@ Local application addresses:
 - API documentation: `http://127.0.0.1:8000/docs`
 - Health check: `http://127.0.0.1:8000/health`
 
-Run automated tests:
+### Automated testing
+
+Run all automated tests:
 
 ```bash
 python -m pytest
 ```
 
-Tests will use an isolated database and will not require cloud access.
+Run tests with detailed output:
+
+```bash
+python -m pytest -v
+```
+
+The application uses pytest and FastAPI TestClient for business rule and API integration testing.
+
+Tests use isolated SQLite databases and a controllable clock for expiry testing. They do not require cloud credentials or a deployed application.
+
+Testing covers:
+
+- Required TC01-TC20 integration scenarios.
+- User registration and authentication.
+- Invalid and expired JWT tokens.
+- Request validation and error responses.
+- Post creation and topic filtering.
+- Post expiry boundaries.
+- Reaction transitions and repeated reactions.
+- Comments and expired post restrictions.
+- Most-active post ranking and tie-breaking.
+- Multiple-topic posts.
+- Database persistence.
+
+### Test results
+
+| Result | Total |
+|---|---:|
+| Passed | 39 |
+| Failed | 0 |
+| Total | 39 |
+| Pass rate | 100% |
+
+### Test documentation
+
+- [Test matrix](test-matrix.md)
+- [Test execution results](test-results.txt)
+
+Save detailed test evidence using Windows PowerShell:
+
+```powershell
+python -m pytest -v | Tee-Object -FilePath test-results.txt
+```
 
 ## 8. API overview
 
-The application will implement the following nine endpoints:
+The application implements the following nine endpoints:
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -137,11 +199,13 @@ The application will implement the following nine endpoints:
 | GET | `/topics/{topic}/most-active` | Find the most-active post |
 | GET | `/health` | Health check |
 
-Protected endpoints will require a valid JWT bearer token:
+Protected endpoints require a valid JWT bearer token:
 
 ```http
 Authorization: Bearer <token>
 ```
+
+Registration, login, health checks and API documentation are publicly accessible.
 
 ### Login example
 
@@ -194,6 +258,20 @@ Response:
 }
 ```
 
+### Browse posts
+
+Posts can be filtered by topic and status.
+
+Example:
+
+```http
+GET /posts?topic=Tech&status=Live
+```
+
+Without filters, the endpoint returns both live and expired posts.
+
+Expired posts remain readable, including their existing reactions and comments.
+
 ### Reaction example
 
 Request:
@@ -214,6 +292,42 @@ Response:
 }
 ```
 
+Each user can have one reaction per post. Repeating the same reaction does not increase the reaction count. Changing a reaction replaces the previous reaction.
+
+Authors cannot react to their own posts.
+
+Expired posts do not accept new or repeated reactions.
+
+### Comment example
+
+Request:
+
+```json
+{
+  "body": "Containers improve application portability."
+}
+```
+
+Users can add multiple comments to live posts, including their own posts.
+
+Expired posts do not accept new comments.
+
+### Most-active post
+
+Example:
+
+```http
+GET /topics/Tech/most-active
+```
+
+The activity score is calculated using the total number of likes and dislikes.
+
+Comments are excluded from the activity score.
+
+Only live posts are considered. When activity scores are equal, the newest post is selected. If creation timestamps are also equal, the post with the lowest ID is selected.
+
+The endpoint returns a list containing one post or an empty list when no live posts are available.
+
 ### HTTP error codes
 
 | Code | Meaning |
@@ -223,6 +337,7 @@ Response:
 | 404 | Requested resource does not exist |
 | 409 | Duplicate registration or interaction with an expired post |
 | 422 | Invalid request data, topic, status or reaction |
+
 
 ## 9. Docker deployment
 

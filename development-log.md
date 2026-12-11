@@ -181,3 +181,35 @@
 - Excluded comments from the activity score.
 - Prioritised newer posts when activity scores are equal.
 - Used the lowest post ID when timestamps are equal.
+
+
+## Milestone 8 - Testing and Verification (11 December 2026)
+
+### 1. Work completed
+
+- Configured pytest and FastAPI TestClient.
+- Implemented isolated SQLite test databases.
+- Configured a controllable clock for expiry testing.
+- Completed all required TC01-TC20 integration scenarios.
+- Tested registration, login and JWT authentication.
+- Tested input validation and error responses.
+- Verified reaction transitions and repeated reactions.
+- Tested post expiry boundaries.
+- Verified most-active post ranking and tie-breaking rules.
+- Tested multiple-topic posts and comments.
+- Verified database persistence after closing and reopening SQLite.
+- Resolved missing topic records in the test database.
+- Successfully executed 39 tests with no failures.
+- Created test-matrix.md to document test coverage.
+- Saved pytest execution output in test-results.txt.
+
+### 2. Key decisions
+
+- Used temporary SQLite databases to protect development data.
+- Used pytest fixtures to maintain test isolation.
+- Used a controllable clock instead of waiting for posts to expire.
+- Grouped TC01-TC20 into a single integration workflow.
+- Tested business rules directly alongside API integration tests.
+- Verified database persistence using the same temporary database file.
+- Ensured tests can run without cloud credentials or deployed services.
+
