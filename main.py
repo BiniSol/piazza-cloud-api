@@ -1,9 +1,10 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from database import get_db
+from database import get_db, Base, engine, SessionLocal
 from models import User
 from schemas import UserRegister, UserLogin, UserResponse, TokenResponse
 from security import hash_password, verify_password, create_access_token
@@ -19,10 +20,32 @@ from schemas import ReactionRequest, ReactionResponse
 from models import Comment
 from schemas import CommentCreate
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+
+    with SessionLocal() as db:
+        for name in ["Politics", "Health", "Sport", "Tech"]:
+            existing_topic = db.scalar(
+                select(Topic).where(Topic.name == name)
+            )
+
+            if existing_topic is None:
+                db.add(Topic(name=name))
+
+        db.commit()
+
+    try:
+        yield
+    finally:
+        engine.dispose()
+
+
 app = FastAPI(
     title="Piazza API",
     description="Discussion platform backend",
-    version="0.1.0"
+    version="0.1.0",
+    lifespan=lifespan
 )
 
 @app.get("/hello")

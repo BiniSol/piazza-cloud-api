@@ -213,3 +213,11 @@
 - Verified database persistence using the same temporary database file.
 - Ensured tests can run without cloud credentials or deployed services.
 
+### Database Initialization and Deployment Fix (12 December 2026)
+
+- Identified missing database tables during Docker deployment.
+- Implemented database initialization using FastAPI lifespan.
+- Added default topic initialization with duplicate prevention.
+- Added database engine disposal during application shutdown.
+- Successfully reran all 39 automated tests.
+- Verified application startup using a separate SQLite database.
