@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: piazza-api
-          image: binisol/piazza-api:0.1.0
+          image: binisol/piazza-api:0.2.0
           ports:
             - containerPort: 8000
           envFrom:
