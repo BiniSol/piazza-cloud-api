@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: piazza-config
+data:
+  DATABASE_URL: "sqlite:////app/data/piazza.db"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "30"
