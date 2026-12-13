@@ -221,3 +221,80 @@
 - Added database engine disposal during application shutdown.
 - Successfully reran all 39 automated tests.
 - Verified application startup using a separate SQLite database.
+
+## Milestone 9 - Docker and GCP Virtual Machine Deployment (11 to 13 December 2026)
+
+### 1. Work completed
+
+- Created Dockerfile and .dockerignore.
+- Created a GCP virtual machine and installed Docker.
+- Resolved database initialisation issues.
+- Built and deployed Docker image version 0.1.0.
+- Configured persistent storage and firewall access.
+- Verified application functionality.
+- Published the image to Docker Hub.
+
+### 2. Key decisions
+
+- Used the GCP virtual machine due to local Docker configuration issues.
+- Used a Docker named volume for database persistence.
+
+### 3. Related commits
+
+- [Add Docker container configuration](https://github.com/BiniSol/piazza-cloud-api/commit/796435f)
+- [Fix database initialization and connection cleanup](https://github.com/BiniSol/piazza-cloud-api/commit/3073cd3)
+
+## Milestone 10 - Kubernetes Deployment (13 December 2026)
+
+### 1. Work completed
+
+- Created and configured the GKE cluster.
+- Created Deployment, Service, ConfigMap and PersistentVolumeClaim files.
+- Configured the JWT Secret.
+- Deployed application version 0.1.0.
+- Verified external API access.
+- Tested database persistence after Pod replacement.
+
+### 2. Key decisions
+
+- Used a single replica and Recreate strategy for SQLite.
+- Used a 1 GiB persistent volume.
+- Restricted external access to an authorised IP address.
+
+### 3. Related commits
+
+- [Add Kubernetes deployment and persistent storage configuration](https://github.com/BiniSol/piazza-cloud-api/commit/b873c16)
+- [Restrict Kubernetes LoadBalancer access](https://github.com/BiniSol/piazza-cloud-api/commit/42f2ab5)
+
+## Milestone 11 - Application Update and Final Verification (13 December 2026)
+
+### 1. Work completed
+
+- Updated the application to version 0.2.0.
+- Successfully reran all 39 automated tests.
+- Built and published the updated Docker image.
+- Updated the Kubernetes deployment.
+- Verified database persistence after the update.
+- Collected deployment evidence.
+- Updated project documentation.
+
+### 2. Related commits
+
+- [Update Piazza API to version 0.2.0](https://github.com/BiniSol/piazza-cloud-api/commit/65ca3)
+- [Update Kubernetes deployment to version 0.2.0](https://github.com/BiniSol/piazza-cloud-api/commit/cdf2712)
+
+## Technical references
+
+- https://docs.docker.com/
+- https://cloud.google.com/compute/docs
+- https://cloud.google.com/kubernetes-engine/docs
+- https://kubernetes.io/docs/
+
+## Final project status
+
+- All required API endpoints implemented.
+- All 39 automated tests passed.
+- Docker and GKE deployments completed.
+- Database persistence verified.
+- Project documentation completed.
+- Report and cloud resource cleanup outstanding.

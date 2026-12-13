@@ -2,15 +2,19 @@
 
 ## 1. Project overview
 
-Piazza is a discussion platform backend developed using Python and FastAPI. It provides a REST API for registered users to create and browse discussion posts, organise discussions by topic, add comments and react to posts.
+Piazza is a discussion platform backend developed using Python and FastAPI. It provides a REST API for registered users to create posts, browse discussions, add comments and react to posts.
 
-The application supports four topics: Politics, Health, Sport and Tech. Posts can be filtered by topic and status, and users can identify the most-active live discussions.
+The application supports four topics: Politics, Health, Sport and Tech. Posts can be filtered by topic and status.
 
-JWT bearer authentication protects user operations, while SQLite and SQLAlchemy provide persistent storage for user accounts, posts, topics, reactions and comments.
+JWT authentication protects user operations. SQLite and SQLAlchemy provide persistent storage.
 
-The application has been verified through 39 automated tests covering business rules, API integration, authentication, validation and database persistence.
+The application has passed 39 automated tests and has been deployed using Docker, Google Compute Engine and Google Kubernetes Engine (GKE).
 
-The application is designed to run locally, use Docker for containerisation and deploy to Google Cloud through a virtual machine and Google Kubernetes Engine (GKE).
+Current version: 0.2.0
+
+GitHub: https://github.com/BiniSol/piazza-cloud-api
+
+Docker Hub: https://hub.docker.com/r/binisol/piazza-api/tags
 
 ## 2. Technologies
 
@@ -26,13 +30,13 @@ The application is designed to run locally, use Docker for containerisation and 
 
 ## 3. Prerequisites
 
-Install the following tools:
-
 - Python 3.14
 - Git
 - Docker
-- Google Cloud SDK (`gcloud`)
-- Kubernetes command-line tool (`kubectl`)
+- Google Cloud SDK
+- Kubernetes command-line tool
+
+Docker and cloud tools are required for cloud deployment.
 
 ## 4. Installation
 
@@ -49,7 +53,7 @@ Create and activate a virtual environment.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
 **macOS and Linux:**
@@ -91,31 +95,29 @@ JWT_SECRET_KEY=replace-with-a-secure-secret
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
-Generate a secure JWT secret:
+Generate a JWT secret:
 
 ```bash
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Replace the `JWT_SECRET_KEY` placeholder in `.env` with the generated secret.
+Replace the JWT secret placeholder with the generated value.
 
-The `DATABASE_URL` variable defines the SQLite database location.
+The access token expires after 30 minutes.
 
-The `ACCESS_TOKEN_EXPIRE_MINUTES` variable sets the JWT access token validity period to 30 minutes.
-
-Keep `.env.example` in version control, but do not commit `.env`, real secrets or database files.
+Do not commit `.env`, actual secrets or database files to GitHub.
 
 ## 6. Database
 
 The application uses SQLite with SQLAlchemy to store users, posts, topics, reactions and comments.
 
-The database is stored at `./data/piazza.db` locally.
+The local database is stored at `./data/piazza.db`. Create the `data` directory if it does not exist.
 
-For Docker and GKE deployments, the database will be stored at `/app/data/piazza.db` using persistent storage.
+For Docker and GKE deployments the database is stored at `/app/data/piazza.db`.
 
-The database connection is configured through the DATABASE_URL environment variable.
+Database tables and predefined topics are initialised during application startup.
 
-Database persistence has been verified by closing and reopening the same temporary SQLite database during automated testing.
+Persistent storage allows the database to remain available after container and Pod replacement.
 
 ## 7. Running and testing
 
@@ -136,56 +138,53 @@ Local application addresses:
 Run all automated tests:
 
 ```bash
-python -m pytest
+python -m pytest tests/
 ```
 
 Run tests with detailed output:
 
 ```bash
-python -m pytest -v
+python -m pytest tests/ -v
 ```
 
-The application uses pytest and FastAPI TestClient for business rule and API integration testing.
-
-Tests use isolated SQLite databases and a controllable clock for expiry testing. They do not require cloud credentials or a deployed application.
+Tests use isolated SQLite databases and a controllable clock for expiry testing.
 
 Testing covers:
 
-- Required TC01-TC20 integration scenarios.
-- User registration and authentication.
-- Invalid and expired JWT tokens.
-- Request validation and error responses.
-- Post creation and topic filtering.
-- Post expiry boundaries.
-- Reaction transitions and repeated reactions.
-- Comments and expired post restrictions.
-- Most-active post ranking and tie-breaking.
-- Multiple-topic posts.
-- Database persistence.
+- Required TC01-TC20 integration scenarios
+- User registration and authentication
+- Request validation and error responses
+- Post creation and topic filtering
+- Post expiry
+- Reaction transitions and repeated reactions
+- Comments and expired post restrictions
+- Most-active post ranking
+- Database persistence
 
 ### Test results
 
 | Result | Total |
 |---|---:|
+| Unit tests | 17 |
+| API integration tests | 22 |
 | Passed | 39 |
 | Failed | 0 |
 | Total | 39 |
-| Pass rate | 100% |
+
+All 39 tests passed with one dependency deprecation warning.
 
 ### Test documentation
 
 - [Test matrix](test-matrix.md)
 - [Test execution results](test-results.txt)
 
-Save detailed test evidence using Windows PowerShell:
+Save test results using Windows PowerShell:
 
 ```powershell
-python -m pytest -v | Tee-Object -FilePath test-results.txt
+python -m pytest tests/ -v | Out-File -FilePath test-results.txt -Encoding utf8
 ```
 
 ## 8. API overview
-
-The application implements the following nine endpoints:
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -205,15 +204,13 @@ Protected endpoints require a valid JWT bearer token:
 Authorization: Bearer <token>
 ```
 
-Registration, login, health checks and API documentation are publicly accessible.
-
 ### Login example
 
 Request:
 
 ```json
 {
-  "email": "biniyam@example.com",
+  "email": "user@example.com",
   "password": "example-test-password"
 }
 ```
@@ -240,143 +237,66 @@ Request:
 }
 ```
 
-Response:
-
-```json
-{
-  "id": 1,
-  "author": "biniyam@example.com",
-  "title": "Cloud computing discussion",
-  "body": "What are the advantages of containers?",
-  "topics": ["Tech"],
-  "created_at": "2027-05-01T10:00:00Z",
-  "expires_at": "2027-06-01T12:00:00Z",
-  "status": "Live",
-  "likes": 0,
-  "dislikes": 0,
-  "comments": []
-}
-```
+The expiry timestamp must be in the future and include timezone information.
 
 ### Browse posts
 
 Posts can be filtered by topic and status.
 
-Example:
-
 ```http
 GET /posts?topic=Tech&status=Live
 ```
 
-Without filters, the endpoint returns both live and expired posts.
+Expired posts remain readable but do not accept reactions or comments.
 
-Expired posts remain readable, including their existing reactions and comments.
-
-### Reaction example
-
-Request:
-
-```json
-{
-  "value": "like"
-}
-```
-
-Response:
-
-```json
-{
-  "post_id": 1,
-  "likes": 2,
-  "dislikes": 1
-}
-```
+### Reactions and comments
 
 Each user can have one reaction per post. Repeating the same reaction does not increase the reaction count. Changing a reaction replaces the previous reaction.
 
 Authors cannot react to their own posts.
 
-Expired posts do not accept new or repeated reactions.
-
-### Comment example
-
-Request:
-
-```json
-{
-  "body": "Containers improve application portability."
-}
-```
-
-Users can add multiple comments to live posts, including their own posts.
-
-Expired posts do not accept new comments.
+Users can add multiple comments to live posts including their own posts.
 
 ### Most-active post
 
-Example:
+The activity score is calculated using the total number of likes and dislikes. Comments are excluded.
 
-```http
-GET /topics/Tech/most-active
-```
-
-The activity score is calculated using the total number of likes and dislikes.
-
-Comments are excluded from the activity score.
-
-Only live posts are considered. When activity scores are equal, the newest post is selected. If creation timestamps are also equal, the post with the lowest ID is selected.
-
-The endpoint returns a list containing one post or an empty list when no live posts are available.
+Only live posts are considered. Ties are resolved using the newest creation timestamp followed by the lowest post ID.
 
 ### HTTP error codes
 
 | Code | Meaning |
 |---|---|
-| 401 | Missing, invalid or expired authentication, or incorrect login |
+| 401 | Missing, invalid or expired authentication |
 | 403 | Author attempts to react to their own post |
 | 404 | Requested resource does not exist |
 | 409 | Duplicate registration or interaction with an expired post |
-| 422 | Invalid request data, topic, status or reaction |
-
+| 422 | Invalid request data |
 
 ## 9. Docker deployment
+
+Published Docker images:
+
+- `binisol/piazza-api:0.1.0`
+- `binisol/piazza-api:0.2.0`
 
 Build the Docker image:
 
 ```bash
-docker build -t piazza-api:0.1.0 .
+docker build -t binisol/piazza-api:0.2.0 .
 ```
+
+Configure the container environment file:
+
+```env
+DATABASE_URL=sqlite:////app/data/piazza.db
+JWT_SECRET_KEY=replace-with-a-secure-secret
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+```
+
+Replace the JWT secret placeholder before running the container.
 
 Run with persistent database storage:
-
-```bash
-docker run -d \
-  --name piazza-api \
-  -p 8000:8000 \
-  --env-file .env \
-  -v piazza-data:/app/data \
-  piazza-api:0.1.0
-```
-
-Publish the image to Docker Hub:
-
-```bash
-docker login
-docker tag piazza-api:0.1.0 <dockerhub-username>/piazza-api:0.1.0
-docker push <dockerhub-username>/piazza-api:0.1.0
-```
-
-## 10. GCP virtual machine deployment
-
-Create the `.env` file on the VM and configure a secure JWT secret. Allow inbound TCP traffic on port 8000 in the VM firewall.
-
-Pull the published image:
-
-```bash
-docker pull <dockerhub-username>/piazza-api:0.1.0
-```
-
-Run the container:
 
 ```bash
 docker run -d \
@@ -385,45 +305,92 @@ docker run -d \
   -p 8000:8000 \
   --env-file .env \
   -v piazza-data:/app/data \
-  <dockerhub-username>/piazza-api:0.1.0
+  binisol/piazza-api:0.2.0
 ```
+
+Publish the image using an authorised Docker Hub account:
+
+```bash
+docker login -u binisol
+docker push binisol/piazza-api:0.2.0
+docker logout
+```
+
+Check the image digest:
+
+```bash
+docker image inspect binisol/piazza-api:0.2.0 \
+  --format '{{index .RepoDigests 0}}'
+```
+
+## 10. GCP virtual machine deployment
+
+The application was deployed using Google Compute Engine.
+
+- Project: piazza-cloud-api
+- Virtual machine: piazza-vm
+- Zone: us-central1-c
+- Operating system: Debian
+- Application port: 8000
+- Deployed image: binisol/piazza-api:0.1.0
+
+Both Docker image versions were built on the virtual machine and published to Docker Hub.
+
+Pull the initial image:
+
+```bash
+docker pull binisol/piazza-api:0.1.0
+```
+
+Run the container using the configuration in Section 9 with image version 0.1.0.
+
+Docker commands may require `sudo` on the virtual machine.
+
+Configure the firewall to allow inbound TCP traffic on port 8000 from an authorised IP address.
 
 Check the container and API:
 
 ```bash
 docker ps
-curl http://<VM-IP>:8000/health
+curl http://localhost:8000/health
 ```
+
+Application addresses:
+
+- `http://<VM-IP>:8000/docs`
+- `http://<VM-IP>:8000/health`
 
 ## 11. Kubernetes deployment on GKE
 
-The deployment will use:
+The deployment uses:
 
+- Cluster: piazza-cluster
+- Zone: us-central1-c
 - One replica
-- A Deployment with the `Recreate` strategy
-- A LoadBalancer Service
-- A PersistentVolumeClaim for database storage
-- A ConfigMap for non-sensitive configuration
-- A Kubernetes Secret for sensitive configuration
+- Recreate deployment strategy
+- LoadBalancer Service: piazza-service
+- PersistentVolumeClaim: piazza-pvc
+- Storage: 1 GiB
+- Access mode: ReadWriteOnce
+- ConfigMap: piazza-config
+- Secret: piazza-secret
 
-Create a cluster:
-
-```bash
-gcloud container clusters create piazza-cluster --zone <zone>
-```
-
-Alternatively, connect to an existing cluster:
+Connect to the existing cluster:
 
 ```bash
-gcloud container clusters get-credentials piazza-cluster --zone <zone>
+gcloud container clusters get-credentials piazza-cluster \
+  --zone us-central1-c \
+  --project piazza-cloud-api
 ```
 
-Create the JWT Secret:
+Create the JWT Secret once for a new deployment:
 
 ```bash
 kubectl create secret generic piazza-secret \
-  --from-literal=JWT_SECRET_KEY='<secure-random-secret>'
+  --from-literal=JWT_SECRET_KEY="$(openssl rand -hex 32)"
 ```
+
+Update `loadBalancerSourceRanges` in `k8s/service.yaml` with the authorised client IP address.
 
 Apply the Kubernetes configuration:
 
@@ -434,6 +401,7 @@ kubectl apply -f k8s/
 Check the deployment:
 
 ```bash
+kubectl rollout status deployment/piazza-api
 kubectl get deployments
 kubectl get pods
 kubectl get services
@@ -443,34 +411,94 @@ kubectl get pvc
 Find the external IP:
 
 ```bash
-kubectl get service piazza-api
+kubectl get service piazza-service
 ```
 
-Access the API using the external IP and the port exposed by the Service.
+Application addresses:
+
+- `http://<EXTERNAL-IP>/docs`
+- `http://<EXTERNAL-IP>/health`
+
+### Database persistence
+
+Create a test post and record its ID.
+
+Check the original Pod and persistent volume:
+
+```bash
+kubectl get pods -l app=piazza-api
+kubectl get pvc piazza-pvc
+```
+
+Delete the application Pod:
+
+```bash
+kubectl delete pod -l app=piazza-api
+```
+
+Check the replacement Pod and persistent volume:
+
+```bash
+kubectl get pods -l app=piazza-api
+kubectl get pvc piazza-pvc
+```
+
+Wait until the replacement Pod is ready before retrieving the original post.
+
+The original post was successfully retrieved with HTTP 200 after Pod replacement.
 
 ### Update the application
 
-Deploy a second image version:
+The application was updated from version 0.1.0 to 0.2.0 by changing the image reference in `k8s/deployment.yaml`.
 
-```bash
-kubectl set image deployment/piazza-api \
-  piazza-api=<dockerhub-username>/piazza-api:0.2.0
+```yaml
+image: binisol/piazza-api:0.2.0
 ```
 
-Check the update:
+Apply the updated configuration:
 
 ```bash
+kubectl apply -f k8s/deployment.yaml
 kubectl rollout status deployment/piazza-api
 ```
 
+Check the deployed image and digest:
+
+```bash
+kubectl get pods -l app=piazza-api -o custom-columns='POD:.metadata.name,IMAGE:.spec.containers[0].image,DIGEST:.status.containerStatuses[0].imageID'
+```
+
+The original post with ID 1 was successfully retrieved with HTTP 200 after the application update.
+
+The persistent volume and JWT Secret were retained during both tests.
+
+The single replica and Recreate strategy reduce concurrent SQLite access but may cause brief service interruptions during updates.
+
 ## 12. Cleanup
 
-After collecting deployment evidence, remove the Kubernetes resources and cluster:
+After collecting deployment evidence and completing assessment access remove the Kubernetes resources:
 
 ```bash
 kubectl delete -f k8s/
 kubectl delete secret piazza-secret
-gcloud container clusters delete piazza-cluster --zone <zone>
 ```
 
-Check resource names and locations before deleting cloud resources.
+Deleting the PersistentVolumeClaim may permanently remove the database.
+
+Delete the cluster:
+
+```bash
+gcloud container clusters delete piazza-cluster \
+  --zone us-central1-c \
+  --project piazza-cloud-api
+```
+
+Stop the virtual machine:
+
+```bash
+gcloud compute instances stop piazza-vm \
+  --zone us-central1-c \
+  --project piazza-cloud-api
+```
+
+Check remaining disks, firewall rules and networking resources to avoid unnecessary charges.
