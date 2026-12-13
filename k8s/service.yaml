@@ -4,6 +4,8 @@ metadata:
   name: piazza-service
 spec:
   type: LoadBalancer
+  loadBalancerSourceRanges:
+    - 86.143.60.35/32
   selector:
     app: piazza-api
   ports:
